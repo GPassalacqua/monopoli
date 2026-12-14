@@ -1,0 +1,78 @@
+const tiles = [
+    { name: "Arco di Trionfo", type: "go", color: "speciale" },
+    { name: "Suburra", type: "prop", price: 60, rent: 10, buildCost: 50, houses: 0, color: "marrone", owner: null },
+    { name: "Editto Imperiale", type: "card", color: "speciale" },
+    { name: "Vicolo Vasai", type: "prop", price: 60, rent: 12, buildCost: 50, houses: 0, color: "marrone", owner: null },
+    { name: "Decima Senato", type: "tax", amount: 200, color: "speciale" },
+    { name: "Via Appia", type: "prop", price: 200, rent: 25, color: "speciale", owner: null },
+    { name: "Trastevere", type: "prop", price: 100, rent: 15, buildCost: 50, houses: 0, color: "azzurro", owner: null },
+    { name: "Fato degli Dei", type: "card", color: "speciale" },
+    { name: "Isola Tiberina", type: "prop", price: 100, rent: 15, buildCost: 50, houses: 0, color: "azzurro", owner: null },
+    { name: "Testaccio", type: "prop", price: 120, rent: 20, buildCost: 50, houses: 0, color: "azzurro", owner: null },
+    { name: "Carcere Mamertino", type: "jail", color: "speciale" },
+    { name: "Aventino", type: "prop", price: 140, rent: 25, buildCost: 100, houses: 0, color: "fucsia", owner: null },
+    { name: "Acquedotto", type: "prop", price: 150, rent: 30, color: "speciale", owner: null },
+    { name: "Campo Marzio", type: "prop", price: 140, rent: 25, buildCost: 100, houses: 0, color: "fucsia", owner: null },
+    { name: "Pantheon", type: "prop", price: 160, rent: 30, buildCost: 100, houses: 0, color: "fucsia", owner: null },
+    { name: "Via Aurelia", type: "prop", price: 200, rent: 25, color: "speciale", owner: null },
+    { name: "Foro Boario", type: "prop", price: 180, rent: 35, buildCost: 100, houses: 0, color: "arancione", owner: null },
+    { name: "Editto Imperiale", type: "card", color: "speciale" },
+    { name: "Mercati Traiano", type: "prop", price: 180, rent: 35, buildCost: 100, houses: 0, color: "arancione", owner: null },
+    { name: "Via Ostiense", type: "prop", price: 200, rent: 40, buildCost: 100, houses: 0, color: "arancione", owner: null },
+    { name: "Terme Diocleziano", type: "free", color: "speciale" },
+    { name: "Circo Massimo", type: "prop", price: 220, rent: 45, buildCost: 150, houses: 0, color: "rosso", owner: null },
+    { name: "Fato degli Dei", type: "card", color: "speciale" },
+    { name: "Terme Caracalla", type: "prop", price: 220, rent: 45, buildCost: 150, houses: 0, color: "rosso", owner: null },
+    { name: "Colosseo", type: "prop", price: 240, rent: 50, buildCost: 150, houses: 0, color: "rosso", owner: null },
+    { name: "Via Flaminia", type: "prop", price: 200, rent: 25, color: "speciale", owner: null },
+    { name: "Foro di Cesare", type: "prop", price: 260, rent: 55, buildCost: 150, houses: 0, color: "giallo", owner: null },
+    { name: "Foro di Augusto", type: "prop", price: 260, rent: 55, buildCost: 150, houses: 0, color: "giallo", owner: null },
+    { name: "Zecca Imperiale", type: "prop", price: 150, rent: 30, color: "speciale", owner: null },
+    { name: "Foro di Traiano", type: "prop", price: 280, rent: 60, buildCost: 150, houses: 0, color: "giallo", owner: null },
+    { name: "Vai in Carcere", type: "gotojail", color: "speciale" },
+    { name: "Esquilino", type: "prop", price: 300, rent: 70, buildCost: 200, houses: 0, color: "verde", owner: null },
+    { name: "Quirinale", type: "prop", price: 300, rent: 70, buildCost: 200, houses: 0, color: "verde", owner: null },
+    { name: "Editto Imperiale", type: "card", color: "speciale" },
+    { name: "Campidoglio", type: "prop", price: 320, rent: 80, buildCost: 200, houses: 0, color: "verde", owner: null },
+    { name: "Via Salaria", type: "prop", price: 200, rent: 25, color: "speciale", owner: null },
+    { name: "Fato degli Dei", type: "card", color: "speciale" },
+    { name: "Foro Romano", type: "prop", price: 350, rent: 100, buildCost: 200, houses: 0, color: "blu", owner: null },
+    { name: "Tassa Banchetti", type: "tax", amount: 100, color: "speciale" },
+    { name: "Colle Palatino", type: "prop", price: 400, rent: 120, buildCost: 200, houses: 0, color: "blu", owner: null }
+];
+
+const fateCards = [
+    { text: "Avanza fino all'Arco di Trionfo: riscuoti 200 HS.", action: "move", target: 0 },
+    { text: "Marcia su Roma! Avanza fino al Colle Palatino.", action: "move", target: 39 },
+    { text: "Spettacolo al Colosseo: avanza fino al Colosseo.", action: "move", target: 24 },
+    { text: "Pellegrinaggio: avanza fino alla Via Appia.", action: "move", target: 5 },
+    { text: "Tempesta sul Tevere: arretra di 3 caselle.", action: "back", steps: 3 },
+    { text: "Accusa di alto tradimento: vai direttamente al Carcere Mamertino!", action: "jail" },
+    { text: "Carestia nell'Impero: paghi 25 HS per ogni Insula e 100 HS per Domus.", action: "repairs", house: 25, hotel: 100 },
+    { text: "Eletto Console! Paga 50 HS a ogni giocatore per i banchetti elettorali.", action: "payAll", amount: 50 },
+    { text: "Congiura sventata: l'Imperatore ti premia con 150 HS.", action: "money", amount: 150 },
+    { text: "Invasione barbarica ai confini: finanzi le legioni con 100 HS.", action: "money", amount: -100 },
+    { text: "Tributo per i giochi gladiatori: paghi 15 HS.", action: "money", amount: -15 },
+    { text: "Grazia del Tribuno: se sei in carcere esci gratis, altrimenti incassi 50 HS.", action: "money", amount: 50 }
+];
+
+const edictCards = [
+    { text: "Errore negli archivi del Senato: incassi 200 HS a tuo favore.", action: "money", amount: 200 },
+    { text: "Eredità di un ricco Senatore: incassi 100 HS.", action: "money", amount: 100 },
+    { text: "Vendita di anfore d'olio: incassi 50 HS.", action: "money", amount: 50 },
+    { text: "Spese per le terme private: paghi 50 HS.", action: "money", amount: -50 },
+    { text: "Manutenzione strade consolari: paghi 40 HS per Insula e 115 HS per Domus.", action: "repairs", house: 40, hotel: 115 },
+    { text: "Vittoria nella corsa delle bighe: incassi 20 HS.", action: "money", amount: 20 },
+    { text: "Festa dei Saturnali: incassi 15 HS da ogni giocatore!", action: "collectAll", amount: 15 },
+    { text: "Restituzione del prestito: incassi 100 HS dal tesoro dell'Impero.", action: "money", amount: 100 },
+    { text: "Esilio forzato: vai direttamente al Carcere Mamertino!", action: "jail" },
+    { text: "Tassa per il tempio di Giove: paghi 100 HS per le offerte sacre.", action: "money", amount: -100 },
+    { text: "Rendita delle province: incassi 25 HS.", action: "money", amount: 25 },
+    { text: "Condono Imperiale: ricevi un sussidio di 50 HS dal Senato.", action: "money", amount: 50 }
+];
+const playerThemes = [
+    { colorClass: "p0-token", badgeColor: "#d32f2f", defaultName: "Giulio" },
+    { colorClass: "p1-token", badgeColor: "#1976d2", defaultName: "Marco" },
+    { colorClass: "p2-token", badgeColor: "#388e3c", defaultName: "Livia" },
+    { colorClass: "p3-token", badgeColor: "#d4a017", defaultName: "Ottavio" }
+];

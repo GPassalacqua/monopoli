@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>SPQR-opoli - Edizione Web</title>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<div id="setup-modal" class="modal">
+    <div class="modal-content">
+        <h2>&#127963; Configurazione Partita</h2>
+        <label for="num-players">Numero di Giocatori:</label>
+        <select id="num-players" onchange="updateNameInputs()">
+            <option value="2">2 Giocatori</option>
+            <option value="3">3 Giocatori</option>
+            <option value="4" selected>4 Giocatori</option>
+        </select>
+
+        <div id="player-inputs"></div>
+
+        <button onclick="startGame()" style="margin-top: 15px;">&#9876; Inizia la Partita</button>
+
+        <hr style="border-color:#8c6d46; margin:15px 0;">
+        <h3 style="color:#ffd54f; margin:5px 0;">&#127760; Gioca Online (PC &amp; Smartphone)</h3>
+        <input type="text" id="online-player-name" placeholder="Il tuo nome (es. Cesare)" style="margin-bottom:8px;">
+
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button onclick="hostOnlineGame()" style="background:#1565c0;">Crea Stanza</button>
+        </div>
+
+        <div style="margin-top:10px; display:flex; gap:6px; justify-content:center;">
+            <input type="text" id="join-room-code" placeholder="Codice Stanza" style="width:130px; text-transform:uppercase;">
+            <button onclick="joinOnlineGame()" style="background:#2e7d32;">Entra</button>
+        </div>
+
+        <div id="lobby-status" style="margin-top:10px; font-size:13px; color:#ffd54f;"></div>
+        <button id="btn-start-online" onclick="startOnlineMatch()" style="display:none; margin-top:10px; background:#c62828;">&#9876; Avvia Partita Online</button>
+
+    </div>
+</div>
+
+<div id="card-modal" class="modal" style="display:none;">
+    <div class="modal-content" style="background:#f4e8d1; color:#2c1e16;">
+        <h2 id="card-title" style="color:#8b0000; margin-top:0;">Editto</h2>
+        <p id="card-text" style="font-size:15px; font-weight:bold; margin:20px 0;"></p>
+        <button onclick="closeCardModal()">&#128220; Continua</button>
+    </div>
+</div>
+
+<div id="props-modal" class="modal" style="display:none;">
+    <div class="modal-content" style="background:#f4e8d1; color:#2c1e16; width:360px;">
+        <h2 id="props-title" style="color:#8b0000; margin-top:0;">Propriet&#224;</h2>
+        <div id="props-list" style="text-align:left; max-height:220px; overflow-y:auto; margin:15px 0; font-size:13px;"></div>
+        <button onclick="closePropsModal()">Chiudi</button>
+    </div>
+</div>
+
+<div id="board">
+    <div id="center-panel">
+        <h1>SPQR-OPOLI</h1>
+        
+        <div id="players-container" class="players-box"></div>
+
+        <div id="dice-display">Pronto per iniziare!</div>
+
+        <div id="log">Benvenuti a Roma!<br></div>
+
+        <div class="controls">
+            <button id="btn-roll" onclick="rollDice()">&#127922; Tira i Dadi</button>
+            <button id="btn-bail" onclick="payBail()" style="display:none;">&#9939; Cauzione (50 HS)</button>
+            <button id="btn-buy" onclick="buyProperty()" disabled>&#127963; Acquista</button>
+            <button id="btn-build" onclick="buildStructure()" disabled>&#127959; Costruisci</button>
+            <button id="btn-trade" onclick="openTradeModal()">&#129309; Scambia</button>
+            <button id="btn-colosseum" onclick="colosseumDuel()" style="display:none; background:#b71c1c;">&#9876; Sfida Colosseo</button>
+ <!--           <button id="btn-veto" onclick="useSenateVeto()" style="display:none; background:#4a148c;">&#128220; Veto Senato</button>  -->
+            <button id="btn-end" onclick="endTurn()" disabled>&#9197; Fine Turno</button>
+        </div>
+    </div>
+</div>
+
+<div id="trade-modal" class="modal" style="display:none;">
+    <div class="modal-content" style="width: 380px;">
+        <h2 style="color:#ffd54f; margin-top:0;">&#129309; Trattativa tra Patrizi</h2>
+
+        <label>Scegli avversario:</label>
+        <select id="trade-partner" onchange="populateTradeLists()"></select>
+
+        <div style="display:flex; gap:10px; margin-top:10px; text-align:left;">
+            <div style="flex:1; background:#2c1e16; padding:8px; border-radius:4px; border:1px solid #8c6d46;">
+                <strong style="color:#ffd54f;">Tu offri:</strong>
+                <select id="trade-give-prop" style="width:100%; margin-top:5px;"></select>
+                <input type="number" id="trade-give-money" min="0" value="0" placeholder="HS offerti" style="width:90%;">
+            </div>
+
+            <div style="flex:1; background:#2c1e16; padding:8px; border-radius:4px; border:1px solid #8c6d46;">
+                <strong style="color:#ffd54f;">Tu chiedi:</strong>
+                <select id="trade-get-prop" style="width:100%; margin-top:5px;"></select>
+                <input type="number" id="trade-get-money" min="0" value="0" placeholder="HS richiesti" style="width:90%;">
+            </div>
+        </div>
+
+        <div style="margin-top:15px; display:flex; justify-content:space-around;">
+            <button onclick="executeTrade()">&#9989; Concludi Accordo</button>
+            <button onclick="closeTradeModal()" style="background:#555;">&#10060; Annulla</button>
+        </div>
+    </div>
+</div>
+
+<div id="auction-modal" class="modal" style="display:none;">
+    <div class="modal-content" style="width: 360px;">
+        <h2 style="color:#ffd54f; margin-top:0;">&#128296; Asta nel Foro Romano</h2>
+        <p id="auction-tile-info" style="font-weight:bold; font-size:15px;"></p>
+        <div style="background:#2c1e16; padding:10px; border-radius:6px; border:1px solid #8c6d46; margin:10px 0;">
+            <div>Offerta attuale: <strong id="auction-current-bid" style="color:#ffd54f; font-size:18px;">10 HS</strong></div>
+            <div style="font-size:12px; margin-top:4px;">Miglior offerente: <strong id="auction-leader">Nessuno</strong></div>
+        </div>
+        <p id="auction-turn-label" style="color:#ffd54f; font-weight:bold;"></p>
+        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button id="btn-bid-10" onclick="placeBid(10)">+10 HS</button>
+            <button id="btn-bid-50" onclick="placeBid(50)">+50 HS</button>
+            <button onclick="passAuction()" style="background:#b71c1c;">Passa</button>
+        </div>
+    </div>
+</div>
+
+<script src="mqtt.min.js"></script>
+<script src="data.js"></script>
+<script src="interfaccia.js"></script>
+<script src="azioni.js"></script>
+<script src="movimento.js"></script>
+<script src="scambi.js"></script>
+<script src="ipoteche.js"></script>
+<script src="asta.js"></script>
+<script src="multiplayer.js"></script>
+<script src="setup.js"></script>
+
+</body>
+</html>
