@@ -80,6 +80,23 @@
     </div>
 </div>
 
+<div id="barra-inferiore-mappa">
+  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+    <button type="button" id="btn-torna-hub" style="background:#0f766e; color:#fff; border:none; padding:6px 10px; border-radius:6px;" data-ui>Sala Giochi</button>
+    <button type="button" id="btn-apri-amici-gioco" style="background:#0284c7; color:#fff; border:none; padding:6px 10px; border-radius:6px;" data-ui>Amici</button>
+    <button type="button" id="btn-aggiungi-amico-manuale" style="background:#16a34a; color:#fff; border:none; padding:6px 10px; border-radius:6px;" data-ui>+ Amico</button>
+    <button type="button" id="btn-apri-chat-gioco" style="background:#7c3aed; color:#fff; border:none; padding:6px 10px; border-radius:6px; display:inline-flex; align-items:center; gap:5px;">
+      <span data-ui>Chat</span>
+      <span id="badge-nuovi-msg" class="badge-nuovi-msg">0</span>
+    </button>
+  </div>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <a href="https://medicisenzafrontiere.it" target="_blank" rel="noopener" class="btn-dona sanita" data-ui>Sanita</a>
+    <a href="https://wikimedia.org" target="_blank" rel="noopener" class="btn-dona conoscenza" data-ui>Conoscenza</a>
+    <a href="https://emergency.it" target="_blank" rel="noopener" class="btn-dona pace" data-ui>Pace</a>
+  </div>
+</div>
+
 <div id="trade-modal" class="modal" style="display:none;">
     <div class="modal-content" style="width: 380px;">
         <h2 style="color:#ffd54f; margin-top:0;">&#129309; Trattativa tra Patrizi</h2>
@@ -135,6 +152,68 @@
 <script src="asta.js"></script>
 <script src="multiplayer.js"></script>
 <script src="setup.js"></script>
+
+<div id="pannello-amici-flottante" style="display:none; position:fixed; bottom:52px; left:10px; width:320px; max-width:92vw; max-height:360px; background:#f8fafc; color:#0f172a; border:2px solid #0284c7; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.45); z-index:9998; flex-direction:column; padding:10px; font-family:Arial,sans-serif;">
+  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:6px; margin-bottom:8px;">
+    <strong data-ui>I tuoi Amici</strong>
+    <div style="display:flex; gap:6px;">
+      <button type="button" id="btn-aggiungi-amico-pannello" style="background:#16a34a; color:#fff; border:none; padding:3px 8px;" data-ui>+ Aggiungi</button>
+      <button type="button" id="btn-chiudi-amici-gioco" style="background:#dc2626; color:#fff; border:none; padding:3px 8px;">X</button>
+    </div>
+  </div>
+  <div id="box-lista-amici" style="flex:1; overflow-y:auto; display:flex; flex-wrap:wrap; align-content:flex-start; gap:4px; min-height:140px;"></div>
+</div>
+
+<div id="pannello-chat-flottante" class="pannello-chat-flottante" style="font-family:Arial,sans-serif;">
+  <div class="header-chat-flottante">
+    <strong data-ui>&#127760; Chat Multilingua</strong>
+    <select id="stanza" style="display:none;"></select>
+    <select id="miaLingua" style="max-width:95px;"></select>
+    <button type="button" id="btn-chiudi-chat-gioco" style="background:#dc2626; padding:2px 8px;">X</button>
+  </div>
+  <div id="chatBox"></div>
+  <div id="barraEmoji" style="margin-bottom:4px;"></div>
+  <div style="display:flex; gap:4px;">
+    <input type="text" id="msgInput" maxlength="250" placeholder="Scrivi ai patrizi...">
+    <button type="button" id="btnInvia" data-ui>Invia</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    const nickUrl = (params.get("nick") || "").trim();
+    const stanzaUrl = (params.get("stanza") || "").trim();
+    const inpOnline = document.getElementById("online-player-name");
+    const inpRoom = document.getElementById("join-room-code");
+    if (nickUrl && inpOnline && !inpOnline.value) inpOnline.value = nickUrl;
+    if (stanzaUrl && inpRoom && !inpRoom.value) inpRoom.value = stanzaUrl;
+
+    const BASE_LIB = "https://" + "gpass.altervista" + ".org/lib_chat/";
+    const linkCss = document.createElement("link");
+    linkCss.rel = "stylesheet";
+    linkCss.href = BASE_LIB + "chat-drawer.css";
+    document.head.appendChild(linkCss);
+
+    const elencoJs = new Array(
+      "lingue.js", "traduttore.js", "ui-traduttore.js", "emoji.js", "avatar.js",
+      "chat_identita.js", "chat_amici.js", "chat_avvio.js", "chat_modale.js",
+      "chat_core.js", "chat_messaggi.js", "gioco-traduttore.js", "chat_ui.js",
+      "chat-drawer.js"
+    );
+
+    function caricaProssimo(idx) {
+      if (idx >= elencoJs.length) return;
+      const s = document.createElement("script");
+      s.src = BASE_LIB + elencoJs.at(idx);
+      s.onload = () => caricaProssimo(idx + 1);
+      document.body.appendChild(s);
+    }
+    caricaProssimo(0);
+  })();
+</script>
+<script src="/condivisi/gioco_social.js"></script>
 
 </body>
 </html>
